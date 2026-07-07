@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, user-scalable=yes, viewport-fit=cover">
-  <title>Pesan Rahasia Hann</title>
+  <title>Aku harap kamu akses link ini inda...</title>
   <style>
     * {
       margin: 0;
@@ -32,6 +32,95 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* ============ INTRO LOADING ============ */
+    #introOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ffd1dc 0%, #ffb7c5 50%, #fce4ec 100%);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    #introOverlay.hidden-intro {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-content {
+      text-align: center;
+      animation: floatUpDown 2s ease-in-out infinite;
+    }
+
+    .intro-emoji {
+      font-size: 5rem;
+      display: block;
+      margin-bottom: 1rem;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .intro-title {
+      font-size: clamp(2rem, 7vw, 3.5rem);
+      font-weight: 800;
+      color: #d43f6b;
+      text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.7), 0 0 20px rgba(255, 105, 180, 0.4);
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .intro-subtitle {
+      font-size: clamp(1rem, 3.5vw, 1.3rem);
+      color: #e8436f;
+      font-weight: 500;
+      letter-spacing: 2px;
+    }
+
+    .loading-dots {
+      margin-top: 2rem;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .loading-dots span {
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 50%;
+      display: inline-block;
+      animation: bounce 1.2s ease-in-out infinite;
+      box-shadow: 0 4px 10px rgba(255, 105, 135, 0.4);
+    }
+
+    .loading-dots span:nth-child(1) { animation-delay: 0s; }
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-20px); }
+    }
+
+    @keyframes floatUpDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ============ CANVAS SAKURA ============ */
     #sakuraCanvas {
       position: fixed;
       top: 0;
@@ -67,6 +156,7 @@
       100% { transform: translateY(0) rotate(0deg); opacity: 0.2; }
     }
 
+    /* ============ SIDEBAR ============ */
     .sidebar {
       position: relative;
       z-index: 10;
@@ -83,8 +173,53 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      transition: all 0.3s ease;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
       border: 1px solid rgba(255, 255, 255, 0.7);
+      /* Animasi masuk sidebar */
+      animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    @keyframes slideUpFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ============ ANIMASI HALAMAN ============ */
+    .page-content {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Animasi untuk halaman yang baru muncul */
+    #apologyContent.page-content,
+    #successContent.page-content,
+    #messageContent.page-content {
+      animation: fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Reset animasi saat halaman disembunyikan */
+    .hidden .page-content {
+      animation: none;
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
     }
 
     .sakura-top-emoji {
@@ -108,9 +243,21 @@
       letter-spacing: 0.3px;
       text-shadow: 2px 2px 0 rgba(255, 192, 203, 0.5);
       word-break: break-word;
+      animation: fadeInUp 0.6s ease 0.2s both;
     }
 
-    /* Container video transparent - digunakan untuk video nangis & joget */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Container video transparent */
     .video-box-transparent {
       width: 100%;
       background: transparent;
@@ -122,6 +269,7 @@
       justify-content: center;
       position: relative;
       overflow: visible;
+      animation: fadeInUp 0.6s ease 0.3s both;
     }
 
     .video-stack-transparent {
@@ -165,6 +313,7 @@
       flex-wrap: wrap;
       position: relative;
       min-height: 70px;
+      animation: fadeInUp 0.6s ease 0.4s both;
     }
 
     .btn-yes {
@@ -248,6 +397,7 @@
       letter-spacing: 0.5px;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
+      animation: fadeInUp 0.6s ease 0.5s both;
     }
 
     .btn-next:active,
@@ -269,6 +419,7 @@
       font-size: clamp(2.8rem, 9vw, 4.5rem);
       margin-bottom: 0.2rem;
       line-height: 1.2;
+      animation: fadeInUp 0.6s ease 0.1s both;
     }
 
     .thankyou-text {
@@ -277,12 +428,14 @@
       color: #e8436f;
       margin: 0.3rem 0;
       word-break: break-word;
+      animation: fadeInUp 0.6s ease 0.2s both;
     }
 
     .love-row {
       font-size: clamp(1.5rem, 5vw, 2.2rem);
       margin: 0.3rem 0 0.6rem;
       letter-spacing: 2px;
+      animation: fadeInUp 0.6s ease 0.25s both;
     }
 
     .gombalan-text {
@@ -296,6 +449,7 @@
       line-height: 1.7;
       border: 1px dashed #ff99aa;
       word-break: break-word;
+      animation: fadeInUp 0.6s ease 0.3s both;
     }
 
     /* Style untuk halaman pesan */
@@ -306,6 +460,7 @@
       margin: 0.5rem 0 1.2rem;
       word-break: break-word;
       text-shadow: 1px 1px 0 rgba(255, 192, 203, 0.3);
+      animation: fadeInUp 0.6s ease 0.1s both;
     }
 
     .message-text {
@@ -320,6 +475,12 @@
       word-break: break-word;
       text-align: left;
       white-space: pre-line;
+      animation: fadeInUp 0.6s ease 0.2s both;
+    }
+
+    /* Audio player hidden */
+    #bgMusic {
+      display: none;
     }
 
     .hidden {
@@ -402,16 +563,34 @@
   </style>
 </head>
 <body>
+  <!-- ============ INTRO LOADING ============ -->
+  <div id="introOverlay">
+    <div class="intro-content">
+      <h1 class="intro-title">Selamat Datang</h1>
+      <p class="intro-subtitle">Loading...</p>
+      <div class="loading-dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio untuk semua halaman -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="lagu2.mpeg" type="audio/mpeg">
+    Browser Anda tidak mendukung audio.
+  </audio>
+
   <canvas id="sakuraCanvas"></canvas>
   <div class="floating-loves" id="loveContainer"></div>
 
   <div class="sidebar" id="mainSidebar">
     <!-- Halaman 1: Permintaan Maaf -->
-    <div id="apologyContent">
+    <div id="apologyContent" class="page-content">
       <div class="sakura-top-emoji">🌸</div>
-      <div class="question-text">Apakah kamu memaafkan aku inda?</div>
+      <div class="question-text">Apakah kamu mau memaafkan aku inda?</div>
       
-      <!-- Video nangis TANPA background kotak -->
       <div class="video-box-transparent">
         <div class="video-stack-transparent" id="cryVideoStack">
           <video class="active" muted playsinline loop preload="auto">
@@ -430,7 +609,7 @@
     </div>
 
     <!-- Halaman 2: Success / Video Joget -->
-    <div id="successContent" class="hidden">
+    <div id="successContent" class="page-content hidden">
       <div class="success-emoji">🎉</div>
       <div class="thankyou-text">Yayy, Terima kasih!</div>
       <div class="gombalan-text">
@@ -447,19 +626,32 @@
     </div>
 
     <!-- Halaman 3: Pesan untuk Kamu -->
-    <div id="messageContent" class="hidden">
+    <div id="messageContent" class="page-content hidden">
       <div class="sakura-top-emoji">📩</div>
       <div class="message-title">Pesan untuk kamu</div>
       <div class="message-text" id="customMessage">
         Maaf aku sampaikan pesan ini dengan buat website hehe. Maafin aku juga yahh, aku bukannya ngga mau chat kamu duluan tapi aku malu atas kesalahan yang telah aku buat selama ini, aku malu karena buat kamu marah sampai segitunya. Kamu tau ngga?? aku itu pengen banget chat kamu nanyain kabar kamu, tapi aku ngga bisa karena aku takut nyakitin hati kamu lagi, jadi aku mau kamu lupain aku yahh, aku bukannya ngga sayang kamu, aku masih sayang banget malah, tapi difikiran aku sekarang meski kita mulai hubungan dari awal lagi "apakah kamu emang bener jodoh aku kelak??", aku ngga mau ada yang sakit hati lagi diantara kita, aku mengakui kesalah aku yang sangat sangat tidak pantas untuk ada di samping kamu, jadi yahh.. see you inda, Terima kasih banyakk Telah menerima aku apa adanya selama ini, jika kita jodoh pasti Allah mempertemukan kita lagi kok😊.
         <b><i>Untuk halaman sebelumnya itu pujian dari aku untuk terakhir kalinya hehe, kamu ngga usah repot repot bales pesan ini ke wa aku. sehat sehat yahh indaa..</i></b>
-    </div>
+      </div>
       <button class="btn-back" id="backButton">Kembali</button>
     </div>
   </div>
 
   <script>
     (function() {
+      // ============ INTRO LOADING ============
+      const introOverlay = document.getElementById('introOverlay');
+      const mainSidebar = document.getElementById('mainSidebar');
+      
+      // Tampilkan intro selama 2.5 detik lalu fade out
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          if (introOverlay) {
+            introOverlay.classList.add('hidden-intro');
+          }
+        }, 2500); // 2.5 detik
+      });
+
       // ============ KONFIGURASI VIDEO ============
       const cryVideoSources = [
         "nangis1.mp4",
@@ -478,12 +670,45 @@
       const apologyContent = document.getElementById('apologyContent');
       const successContent = document.getElementById('successContent');
       const messageContent = document.getElementById('messageContent');
+      const bgMusic = document.getElementById('bgMusic');
       
       // Ambil button NO langsung
       let noButton = document.getElementById('noButton');
       
       let currentCryIndex = 0;
       let cryVideoElements = [];
+
+      // ============ FUNGSI AUDIO ============
+      function playMusic() {
+        if (bgMusic) {
+          if (bgMusic.paused) {
+            bgMusic.currentTime = 0;
+            bgMusic.play().catch((e) => {
+              console.log('Autoplay dicegah:', e);
+            });
+          }
+        }
+      }
+
+      // ============ FUNGSI ANIMASI HALAMAN ============
+      function animatePageContent(pageElement) {
+        if (!pageElement) return;
+        
+        // Reset animasi
+        pageElement.style.animation = 'none';
+        pageElement.offsetHeight; // Trigger reflow
+        
+        // Terapkan animasi
+        pageElement.style.animation = 'fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+        
+        // Animasikan child elements
+        const children = pageElement.querySelectorAll('.sakura-top-emoji, .question-text, .video-box-transparent, .button-row, .success-emoji, .thankyou-text, .love-row, .gombalan-text, .message-title, .message-text, .btn-next, .btn-back');
+        children.forEach((child, index) => {
+          child.style.animation = 'none';
+          child.offsetHeight;
+          child.style.animation = `fadeInUp 0.5s ease ${0.1 + index * 0.1}s both`;
+        });
+      }
 
       // ============ INISIALISASI STACK VIDEO NANGIS ============
       function initCryVideoStack() {
@@ -560,11 +785,9 @@
 
       // ============ GERAKAN BUTTON NO ============
       function moveNoButton() {
-        // Selalu dapatkan button terbaru
         noButton = document.getElementById('noButton');
         if (!noButton) return;
         
-        // Pastikan button visible
         noButton.style.display = 'inline-flex';
         noButton.style.visibility = 'visible';
         noButton.style.opacity = '1';
@@ -616,7 +839,6 @@
           attempts++;
         }
         
-        // Terapkan posisi dengan !important via setProperty
         noButton.style.setProperty('position', 'fixed', 'important');
         noButton.style.setProperty('left', randomLeft + 'px', 'important');
         noButton.style.setProperty('top', randomTop + 'px', 'important');
@@ -629,17 +851,12 @@
         e.preventDefault();
         e.stopPropagation();
         
-        // Ganti video
         changeCryVideo();
-        
-        // Pindahkan tombol
         moveNoButton();
         
-        // Update reference setelah move
         noButton = document.getElementById('noButton');
         if (!noButton) return;
         
-        // Efek visual
         noButton.style.transform = 'scale(0.85)';
         noButton.style.borderStyle = 'solid';
         noButton.style.borderColor = '#ff4f7a';
@@ -659,12 +876,10 @@
         noButton = document.getElementById('noButton');
         if (!noButton) return;
         
-        // Hapus event lama dengan clone
         const newButton = noButton.cloneNode(true);
         noButton.parentNode.replaceChild(newButton, noButton);
         noButton = newButton;
         
-        // Event listener baru
         noButton.addEventListener('click', handleNoClick);
         noButton.addEventListener('touchstart', function(e) {
           e.preventDefault();
@@ -675,7 +890,6 @@
           e.preventDefault();
         }, {passive: false});
         
-        // Mouse enter untuk mencegah hilang
         noButton.addEventListener('mouseenter', function() {
           this.style.setProperty('z-index', '99999', 'important');
         });
@@ -684,7 +898,10 @@
       // ============ FUNGSI YES ============
       function handleYesClick() {
         if (apologyContent) apologyContent.classList.add('hidden');
-        if (successContent) successContent.classList.remove('hidden');
+        if (successContent) {
+          successContent.classList.remove('hidden');
+          animatePageContent(successContent);
+        }
         if (messageContent) messageContent.classList.add('hidden');
         
         const danceVideoElement = successContent.querySelector('video');
@@ -713,10 +930,12 @@
       // ============ FUNGSI NEXT ============
       function handleNextClick() {
         if (successContent) successContent.classList.add('hidden');
-        if (messageContent) messageContent.classList.remove('hidden');
+        if (messageContent) {
+          messageContent.classList.remove('hidden');
+          animatePageContent(messageContent);
+        }
         if (apologyContent) apologyContent.classList.add('hidden');
         
-        // Pause video joget
         const danceVideoElement = successContent.querySelector('video');
         if (danceVideoElement) {
           danceVideoElement.pause();
@@ -733,21 +952,21 @@
         }, {passive: false});
       }
 
-      // ============ FUNGSI KEMBALI (dari halaman pesan ke halaman maaf) ============
+      // ============ FUNGSI KEMBALI ============
       function handleBackClick() {
-        // Sembunyikan semua halaman
         if (successContent) successContent.classList.add('hidden');
         if (messageContent) messageContent.classList.add('hidden');
         
-        // Tampilkan halaman permintaan maaf
-        if (apologyContent) apologyContent.classList.remove('hidden');
+        if (apologyContent) {
+          apologyContent.classList.remove('hidden');
+          animatePageContent(apologyContent);
+        }
         
         noButton = document.getElementById('noButton');
         if (noButton) {
           noButton.style.display = 'inline-flex';
           noButton.style.visibility = 'visible';
           noButton.style.opacity = '1';
-          // Reset semua style posisi
           noButton.style.position = 'relative';
           noButton.style.left = 'auto';
           noButton.style.top = 'auto';
@@ -764,13 +983,11 @@
           activeCryVideo.play().catch(() => {});
         }
         
-        // Pause video joget juga
         const danceVideoElement = successContent.querySelector('video');
         if (danceVideoElement) {
           danceVideoElement.pause();
         }
         
-        // Re-attach events setelah kembali
         setTimeout(attachNoButtonEvents, 100);
         
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -926,6 +1143,11 @@
         initCryVideoStack();
         resizeCanvas();
         attachNoButtonEvents();
+        
+        // Mainkan lagu setelah intro selesai (3 detik)
+        setTimeout(() => {
+          playMusic();
+        }, 2800);
       });
 
       document.addEventListener('visibilitychange', () => {
@@ -937,7 +1159,7 @@
         }
       });
 
-      // ============ SAFETY NET: Cek button setiap 500ms ============
+      // ============ SAFETY NET ============
       setInterval(() => {
         noButton = document.getElementById('noButton');
         if (noButton && apologyContent && !apologyContent.classList.contains('hidden')) {
