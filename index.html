@@ -5,608 +5,233 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Aku ingin kamu buka ini indaa..</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     html, body {
-      overflow: hidden;
-      height: 100%;
-      width: 100%;
-      position: fixed;
-      top: 0;
-      left: 0;
+      overflow: hidden; height: 100%; width: 100%;
+      position: fixed; top: 0; left: 0;
     }
 
     body {
-      height: 100vh;
-      height: 100dvh;
-      background: #ffddee;
+      height: 100vh; height: 100dvh; background: #ffddee;
       font-family: 'Segoe UI', 'Quicksand', 'Poppins', system-ui, -apple-system, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: fixed;
-      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      position: fixed; overflow: hidden;
       background-image: 
         radial-gradient(circle at 20% 30%, #ffb7c5 5%, transparent 15%),
         radial-gradient(circle at 80% 70%, #ff9eb5 8%, transparent 20%),
         radial-gradient(circle at 40% 80%, #ff7b9c 6%, transparent 18%),
         linear-gradient(145deg, #fce4ec 0%, #f8bbd0 100%);
-      background-attachment: fixed;
-      padding: 8px;
-      -webkit-tap-highlight-color: transparent;
-      overscroll-behavior: none;
-      touch-action: manipulation;
+      background-attachment: fixed; padding: 8px;
+      -webkit-tap-highlight-color: transparent; overscroll-behavior: none; touch-action: manipulation;
     }
 
     #introOverlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: linear-gradient(135deg, #ffd1dc 0%, #ffb7c5 50%, #fce4ec 100%);
-      z-index: 99999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      transition: opacity 0.8s ease, visibility 0.8s ease;
-      opacity: 1;
-      visibility: visible;
+      z-index: 99999; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; transition: opacity 0.8s ease, visibility 0.8s ease;
+      opacity: 1; visibility: visible;
     }
 
-    #introOverlay.hidden-intro {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    #introOverlay.hidden-intro { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    .intro-content {
-      text-align: center;
-      animation: floatUpDown 2s ease-in-out infinite;
-    }
+    .intro-content { text-align: center; animation: floatUpDown 2s ease-in-out infinite; }
+    .intro-title { font-size: clamp(1.8rem, 6vw, 3.5rem); font-weight: 800; color: #d43f6b; text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.7), 0 0 20px rgba(255, 105, 180, 0.4); letter-spacing: 1px; margin-bottom: 0.5rem; }
+    .intro-subtitle { font-size: clamp(0.9rem, 3vw, 1.3rem); color: #e8436f; font-weight: 500; letter-spacing: 2px; }
 
-    .intro-emoji {
-      font-size: clamp(3rem, 10vw, 5rem);
-      display: block;
-      margin-bottom: 1rem;
-      animation: pulse 1.5s ease-in-out infinite;
+    .btn-open-mail {
+      margin-top: 25px; padding: 12px 28px; background: #ff7b9c;
+      border: 2px solid white; border-radius: 50px; color: white;
+      font-weight: 700; font-size: 1.2rem; cursor: pointer;
+      box-shadow: 0 8px 18px rgba(255, 105, 135, 0.4);
+      transition: transform 0.2s, background 0.2s; -webkit-tap-highlight-color: transparent;
     }
+    .btn-open-mail:active { transform: scale(0.94); background: #ff5277; }
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.2); }
-    }
+    @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-    .intro-title {
-      font-size: clamp(1.8rem, 6vw, 3.5rem);
-      font-weight: 800;
-      color: #d43f6b;
-      text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.7), 0 0 20px rgba(255, 105, 180, 0.4);
-      letter-spacing: 1px;
-      margin-bottom: 0.5rem;
-    }
+    #sakuraCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 
-    .intro-subtitle {
-      font-size: clamp(0.9rem, 3vw, 1.3rem);
-      color: #e8436f;
-      font-weight: 500;
-      letter-spacing: 2px;
-    }
+    .floating-loves { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .love-emoji { position: absolute; font-size: 2rem; opacity: 0.25; animation: floatLove 10s infinite ease-in-out; user-select: none; }
 
-    .loading-dots {
-      margin-top: 2rem;
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .loading-dots span {
-      width: 12px;
-      height: 12px;
-      background: white;
-      border-radius: 50%;
-      display: inline-block;
-      animation: bounce 1.2s ease-in-out infinite;
-      box-shadow: 0 4px 10px rgba(255, 105, 135, 0.4);
-    }
-
-    .loading-dots span:nth-child(1) { animation-delay: 0s; }
-    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
-    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-    @keyframes bounce {
-      0%, 80%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-20px); }
-    }
-
-    @keyframes floatUpDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-
-    #sakuraCanvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .floating-loves {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .love-emoji {
-      position: absolute;
-      font-size: 2rem;
-      opacity: 0.25;
-      animation: floatLove 10s infinite ease-in-out;
-      user-select: none;
-    }
-
-    @keyframes floatLove {
-      0% { transform: translateY(0) rotate(0deg); opacity: 0.2; }
-      50% { transform: translateY(-30px) rotate(10deg); opacity: 0.4; }
-      100% { transform: translateY(0) rotate(0deg); opacity: 0.2; }
-    }
+    @keyframes floatLove { 0% { transform: translateY(0) rotate(0deg); opacity: 0.2; } 50% { transform: translateY(-30px) rotate(10deg); opacity: 0.4; } 100% { transform: translateY(0) rotate(0deg); opacity: 0.2; } }
 
     .sidebar {
-      position: relative;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(25px);
-      -webkit-backdrop-filter: blur(25px);
-      width: 100%;
-      max-width: 480px;
-      max-height: 95vh;
-      max-height: 95dvh;
-      margin: auto;
-      border-radius: 36px;
+      position: relative; z-index: 10; background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+      width: 100%; max-width: 480px; max-height: 95vh; max-height: 95dvh;
+      margin: auto; border-radius: 36px;
       box-shadow: 0 25px 45px rgba(255, 105, 135, 0.3), 0 8px 20px rgba(0,0,0,0.08);
       padding: clamp(1rem, 3vw, 1.8rem) clamp(0.8rem, 3vw, 1.5rem);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
       transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      overflow: hidden;
-      animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-      opacity: 0;
-      transform: translateY(30px);
+      border: 1px solid rgba(255, 255, 255, 0.7); overflow: hidden;
+      animation: slideUpFade 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; opacity: 0; transform: translateY(30px);
     }
 
-    @keyframes slideUpFade {
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes slideUpFade { to { opacity: 1; transform: translateY(0); } }
+
+    .page-content { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: clamp(0.3rem, 1.5vw, 0.6rem); }
+
+    #apologyContent.page-content, #successContent.page-content, #messageContent.page-content { animation: fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes fadeInScale { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+    .sakura-top-emoji { font-size: clamp(2rem, 6vw, 3rem); margin: 0; filter: drop-shadow(0 6px 10px rgba(255, 105, 180, 0.4)); animation: gentleSwing 2.5s infinite alternate; line-height: 1; flex-shrink: 0; }
+    @keyframes gentleSwing { 0% { transform: rotate(-3deg) scale(1); } 100% { transform: rotate(4deg) scale(1.05); } }
+
+    .question-text { font-size: clamp(1rem, 3.5vw, 1.5rem); font-weight: 700; color: #d43f6b; margin: 0; letter-spacing: 0.3px; text-shadow: 2px 2px 0 rgba(255, 192, 203, 0.5); word-break: break-word; flex-shrink: 0; }
+
+    .video-box-transparent { width: 100%; background: transparent; padding: 0; margin: 0; box-shadow: none; display: flex; align-items: center; justify-content: center; position: relative; overflow: visible; flex-shrink: 0; }
+    .video-stack-transparent { position: relative; width: 100%; max-width: clamp(180px, 40vw, 240px); aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; border: none; background: transparent; }
+    .video-stack-transparent video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; transition: opacity 0.3s ease; }
+    .video-stack-transparent video.active { opacity: 1; z-index: 2; }
+    .video-stack-transparent video.inactive { opacity: 0; z-index: 1; }
+
+    .button-row { display: flex; width: 100%; justify-content: center; gap: clamp(10px, 3vw, 20px); margin: 0; flex-wrap: wrap; position: relative; min-height: auto; flex-shrink: 0; }
+
+    .btn-yes, .btn-no, .btn-next, .btn-back { font-weight: 700; border-radius: 60px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s ease; white-space: nowrap; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .btn-yes { background: #ff7b9c; border: 2px solid #ff4f7a; color: white; font-size: clamp(1rem, 3.5vw, 1.5rem); padding: 0.5rem 1.5rem; box-shadow: 0 8px 18px rgba(255, 105, 135, 0.4); letter-spacing: 0.5px; z-index: 30; }
+    .btn-yes:active { transform: scale(0.94); background: #ff5277; }
+    .btn-no { background: #ffffff; border: 3px dashed #ff7b9c; color: #ff4f7a; font-size: clamp(1rem, 3.5vw, 1.5rem); padding: 0.5rem 1.5rem; box-shadow: 0 6px 20px rgba(255, 105, 135, 0.5), 0 0 0 6px rgba(255, 255, 255, 0.9); transition: left 0.3s ease-out, top 0.3s ease-out, transform 0.1s ease; position: relative; z-index: 99999; outline: none; user-select: none; }
+    .btn-no:active { transform: scale(0.9); box-shadow: 0 4px 14px rgba(255, 105, 135, 0.6), 0 0 0 8px rgba(255, 255, 255, 0.95); }
+    .btn-next, .btn-back { background: white; border: 2px solid #ffb7c5; color: #ff4f7a; font-size: clamp(0.85rem, 3vw, 1.1rem); padding: 0.5rem 1.8rem; box-shadow: 0 6px 16px rgba(255, 105, 135, 0.25); margin: 0; letter-spacing: 0.5px; flex-shrink: 0; }
+    .btn-next:active, .btn-back:active { transform: scale(0.94); background: #fff5f7; }
+
+    .success-emoji { font-size: clamp(2rem, 7vw, 3.5rem); margin: 0; line-height: 1.2; flex-shrink: 0; }
+    .thankyou-text { font-size: clamp(1.1rem, 4.5vw, 1.7rem); font-weight: 700; color: #e8436f; margin: 0; word-break: break-word; flex-shrink: 0; }
+    .gombalan-text { font-size: clamp(0.75rem, 2.5vw, 1rem); color: #b3415c; background: #fff0f3; padding: 0.5rem 0.7rem; border-radius: 16px; margin: 0; font-style: italic; line-height: 1.4; border: 1px dashed #ff99aa; word-break: break-word; flex-shrink: 0; max-height: 15vh; overflow-y: auto; }
+    .message-title { font-size: clamp(1.1rem, 4vw, 1.5rem); font-weight: 700; color: #e8436f; margin: 0; word-break: break-word; text-shadow: 1px 1px 0 rgba(255, 192, 203, 0.3); flex-shrink: 0; }
+    
+    .message-text { font-size: clamp(0.7rem, 2.3vw, 0.9rem); color: #b3415c; background: #fff0f3; padding: 0.6rem 0.7rem; border-radius: 16px; margin: 0; line-height: 1.5; border: 1px dashed #ff99aa; word-break: break-word; text-align: left; white-space: pre-line; flex-shrink: 1; max-height: 35vh; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #ffb7c5 transparent; }
+
+    #bgMusic { display: none; }
+    .hidden { display: none !important; }
+
+    /* =========================================
+       CSS ANIMASI AMPLOP LEBIH MULUS (SMOOTH FIX)
+       ========================================= */
+    #messageContent { position: relative; width: 100%; }
+
+    .envelope-scene {
+      width: 100%; display: flex; align-items: center; justify-content: center;
+      perspective: 1200px; padding: 2rem 0; z-index: 10;
+      transition: opacity 0.5s ease, transform 0.5s ease;
     }
 
-    .page-content {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex: 1;
-      gap: clamp(0.3rem, 1.5vw, 0.6rem);
-      overflow: hidden;
-    }
+    /* Memudar halus sebelum ganti ke pesan asli */
+    .envelope-scene.fade-out { opacity: 0; transform: scale(0.95); pointer-events: none; }
 
-    #apologyContent.page-content,
-    #successContent.page-content,
-    #messageContent.page-content {
-      animation: fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    @keyframes fadeInScale {
-      from {
-        opacity: 0;
-        transform: scale(0.9) translateY(20px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
-
-    .sakura-top-emoji {
-      font-size: clamp(2rem, 6vw, 3rem);
-      margin: 0;
-      filter: drop-shadow(0 6px 10px rgba(255, 105, 180, 0.4));
-      animation: gentleSwing 2.5s infinite alternate;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    @keyframes gentleSwing {
-      0% { transform: rotate(-3deg) scale(1); }
-      100% { transform: rotate(4deg) scale(1.05); }
-    }
-
-    .question-text {
-      font-size: clamp(1rem, 3.5vw, 1.5rem);
-      font-weight: 700;
-      color: #d43f6b;
-      margin: 0;
-      letter-spacing: 0.3px;
-      text-shadow: 2px 2px 0 rgba(255, 192, 203, 0.5);
-      word-break: break-word;
-      flex-shrink: 0;
-    }
-
-    .video-box-transparent {
-      width: 100%;
-      background: transparent;
-      padding: 0;
-      margin: 0;
-      box-shadow: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .envelope-wrapper {
       position: relative;
-      overflow: visible;
-      flex-shrink: 0;
+      width: clamp(240px, 70vw, 320px); height: clamp(150px, 45vw, 200px);
+      background: #e06c88; border-radius: 8px;
+      box-shadow: 0 15px 35px rgba(255, 105, 135, 0.3);
+      transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.8s ease;
+      transform-style: preserve-3d;
     }
 
-    .video-stack-transparent {
-      position: relative;
-      width: 100%;
-      max-width: clamp(180px, 40vw, 240px);
-      aspect-ratio: 4 / 3;
-      border-radius: 16px;
-      overflow: hidden;
-      border: none;
-      background: transparent;
+    .envelope-wrapper.idle { animation: env-float 3s ease-in-out infinite alternate; }
+
+    @keyframes env-float { 0% { transform: translateY(0) rotate(-2deg); } 100% { transform: translateY(-10px) rotate(2deg); } }
+
+    .letter-paper {
+      position: absolute; bottom: 5px; left: 5%; width: 90%; height: 95%;
+      background: #fffdf5; border-radius: 6px 6px 0 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 2; 
+      /* Easing khusus agar tarikan kertas sangat elegan */
+      transition: transform 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+      display: flex; flex-direction: column; align-items: center; padding: 15px;
     }
 
-    .video-stack-transparent video {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 14px;
-      transition: opacity 0.3s ease;
+    .paper-lines { width: 100%; height: 6px; background: #ffdae2; border-radius: 10px; margin-top: 10px; opacity: 0.7; }
+    .paper-lines.short { width: 60%; }
+
+    .env-flap { position: absolute; width: 100%; height: 100%; top: 0; left: 0; border-radius: 8px; }
+    .flap-left { background: linear-gradient(to right, #ff8cae, #ff7b9c); -webkit-clip-path: polygon(0 0, 50% 50%, 0 100%); clip-path: polygon(0 0, 50% 50%, 0 100%); z-index: 3; }
+    .flap-right { background: linear-gradient(to left, #ff8cae, #ff7b9c); -webkit-clip-path: polygon(100% 0, 50% 50%, 100% 100%); clip-path: polygon(100% 0, 50% 50%, 100% 100%); z-index: 3; }
+    .flap-bottom { background: linear-gradient(to top, #ff7b9c, #ff688f); -webkit-clip-path: polygon(0 100%, 50% 50%, 100% 100%); clip-path: polygon(0 100%, 50% 50%, 100% 100%); z-index: 4; filter: drop-shadow(0 -4px 6px rgba(0,0,0,0.05)); }
+    
+    /* Easing flap yang lebih natural (seperti membuka kardus/kertas beneran) */
+    .flap-top { 
+      background: linear-gradient(to bottom, #ff9eb5, #ff7b9c); 
+      -webkit-clip-path: polygon(0 0, 100% 0, 50% 55%); clip-path: polygon(0 0, 100% 0, 50% 55%); 
+      transform-origin: top center; z-index: 5; 
+      transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1); 
     }
 
-    .video-stack-transparent video.active {
-      opacity: 1;
-      z-index: 2;
-    }
-
-    .video-stack-transparent video.inactive {
-      opacity: 0;
-      z-index: 1;
-    }
-
-    .button-row {
-      display: flex;
-      width: 100%;
-      justify-content: center;
-      gap: clamp(10px, 3vw, 20px);
-      margin: 0;
-      flex-wrap: wrap;
-      position: relative;
-      min-height: auto;
-      flex-shrink: 0;
-    }
-
-    .btn-yes {
-      background: #ff7b9c;
-      border: none;
-      color: white;
-      font-weight: 700;
-      font-size: clamp(1rem, 3.5vw, 1.5rem);
-      padding: 0.5rem 1.5rem;
-      border-radius: 60px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      box-shadow: 0 8px 18px rgba(255, 105, 135, 0.4);
-      transition: all 0.2s ease;
-      border: 2px solid #ff4f7a;
-      letter-spacing: 0.5px;
-      z-index: 30;
-      white-space: nowrap;
+    .wax-seal {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: clamp(55px, 15vw, 70px); height: clamp(55px, 15vw, 70px);
+      background: radial-gradient(circle at 30% 30%, #ff4f7a, #d43f6b);
+      border-radius: 50%; z-index: 10; cursor: pointer;
+      box-shadow: 0 5px 15px rgba(212, 63, 107, 0.5), inset 0 2px 4px rgba(255,255,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease; animation: seal-pulse 2s infinite;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+    }
+    
+    .wax-seal::after { content: '💌'; font-size: clamp(1.2rem, 4vw, 1.6rem); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); }
+    .wax-seal:active { transform: translate(-50%, -50%) scale(0.9); }
+
+    @keyframes seal-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(212, 63, 107, 0.6), 0 5px 15px rgba(212, 63, 107, 0.5); }
+      70% { box-shadow: 0 0 0 15px rgba(212, 63, 107, 0), 0 5px 15px rgba(212, 63, 107, 0.5); }
+      100% { box-shadow: 0 0 0 0 rgba(212, 63, 107, 0), 0 5px 15px rgba(212, 63, 107, 0.5); }
     }
 
-    .btn-yes:active {
-      transform: scale(0.94);
-      background: #ff5277;
+    /* --- CLASS TRIGGER ANIMASI JAVASCRIPT --- */
+    .wax-seal.broken { opacity: 0; transform: translate(-50%, -50%) scale(1.5); pointer-events: none; animation: none; }
+    .flap-top.open { transform: rotateX(180deg); z-index: 1; }
+    
+    /* Kertas melayang tinggi & membesar dikit */
+    .letter-paper.pull-out { transform: translateY(-80%) scale(1.08); z-index: 10; }
+    
+    /* Amplop jatuh ke bawah & sedikit berputar */
+    .envelope-wrapper.fall-away { transform: translateY(150px) scale(0.8) rotate(6deg); opacity: 0; pointer-events: none; }
+    
+    /* Container Teks Pesan - Dibuat melayang ke atas (Float Up) pelan-pelan */
+    .real-message-content {
+      width: 100%; display: none; 
+      flex-direction: column; align-items: center; justify-content: center;
+      z-index: 20; opacity: 0; transform: translateY(20px) scale(0.95);
+      transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    
+    .real-message-content.show { opacity: 1; transform: translateY(0) scale(1); }
 
-    @media (hover: hover) {
-      .btn-yes:hover {
-        background: #ff5277;
-        transform: scale(1.05);
-        box-shadow: 0 12px 24px #ff99aa;
-      }
-    }
-
-    /* KUNCI PERBAIKAN: Tag !important DIHAPUS agar bisa disembunyikan oleh JavaScript */
-    .btn-no {
-      background: #ffffff;
-      color: #ff4f7a;
-      border: 3px dashed #ff7b9c;
-      font-weight: 700;
-      font-size: clamp(1rem, 3.5vw, 1.5rem);
-      padding: 0.5rem 1.5rem;
-      border-radius: 60px;
-      display: inline-flex; 
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(255, 105, 135, 0.5), 0 0 0 6px rgba(255, 255, 255, 0.9);
-      transition: left 0.3s ease-out, top 0.3s ease-out, transform 0.1s ease;
-      position: relative;
-      z-index: 99999;
-      white-space: nowrap;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      outline: none;
-    }
-
-    .btn-no:active {
-      transform: scale(0.9);
-      box-shadow: 0 4px 14px rgba(255, 105, 135, 0.6), 0 0 0 8px rgba(255, 255, 255, 0.95);
-    }
-
-    .btn-next,
-    .btn-back {
-      background: white;
-      color: #ff4f7a;
-      border: 2px solid #ffb7c5;
-      font-weight: 700;
-      font-size: clamp(0.85rem, 3vw, 1.1rem);
-      padding: 0.5rem 1.8rem;
-      border-radius: 60px;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(255, 105, 135, 0.25);
-      transition: all 0.2s ease;
-      margin: 0;
-      letter-spacing: 0.5px;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      flex-shrink: 0;
-    }
-
-    .btn-next:active,
-    .btn-back:active {
-      transform: scale(0.94);
-      background: #fff5f7;
-    }
-
-    @media (hover: hover) {
-      .btn-next:hover,
-      .btn-back:hover {
-        background: #fff0f3;
-        transform: scale(1.03);
-        box-shadow: 0 10px 22px rgba(255, 105, 135, 0.35);
-      }
-    }
-
-    .success-emoji {
-      font-size: clamp(2rem, 7vw, 3.5rem);
-      margin: 0;
-      line-height: 1.2;
-      flex-shrink: 0;
-    }
-
-    .thankyou-text {
-      font-size: clamp(1.1rem, 4.5vw, 1.7rem);
-      font-weight: 700;
-      color: #e8436f;
-      margin: 0;
-      word-break: break-word;
-      flex-shrink: 0;
-    }
-
-    .love-row {
-      font-size: clamp(1.1rem, 3.5vw, 1.7rem);
-      margin: 0;
-      letter-spacing: 2px;
-      flex-shrink: 0;
-    }
-
-    .gombalan-text {
-      font-size: clamp(0.75rem, 2.5vw, 1rem);
-      color: #b3415c;
-      background: #fff0f3;
-      padding: 0.5rem 0.7rem;
-      border-radius: 16px;
-      margin: 0;
-      font-style: italic;
-      line-height: 1.4;
-      border: 1px dashed #ff99aa;
-      word-break: break-word;
-      flex-shrink: 0;
-      max-height: 15vh;
-      overflow-y: auto;
-    }
-
-    .gombalan-text::-webkit-scrollbar {
-      width: 3px;
-    }
-    .gombalan-text::-webkit-scrollbar-thumb {
-      background: #ffb7c5;
-      border-radius: 10px;
-    }
-
-    .message-title {
-      font-size: clamp(1.1rem, 4vw, 1.5rem);
-      font-weight: 700;
-      color: #e8436f;
-      margin: 0;
-      word-break: break-word;
-      text-shadow: 1px 1px 0 rgba(255, 192, 203, 0.3);
-      flex-shrink: 0;
-    }
-
-    .message-text {
-      font-size: clamp(0.7rem, 2.3vw, 0.9rem);
-      color: #b3415c;
-      background: #fff0f3;
-      padding: 0.6rem 0.7rem;
-      border-radius: 16px;
-      margin: 0;
-      line-height: 1.5;
-      border: 1px dashed #ff99aa;
-      word-break: break-word;
-      text-align: left;
-      white-space: pre-line;
-      flex-shrink: 1;
-      max-height: 35vh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: thin;
-      scrollbar-color: #ffb7c5 transparent;
-    }
-
-    .message-text::-webkit-scrollbar {
-      width: 4px;
-    }
-    .message-text::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .message-text::-webkit-scrollbar-thumb {
-      background: #ffb7c5;
-      border-radius: 10px;
-    }
-
-    #bgMusic {
-      display: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
+    /* Media Queries */
     @media screen and (max-width: 480px) {
-      body {
-        padding: 6px;
-      }
-
-      .sidebar {
-        border-radius: 28px;
-        padding: 0.8rem 0.7rem 1rem;
-        max-height: 96vh;
-        max-height: 96dvh;
-      }
-
-      .video-stack-transparent {
-        max-width: clamp(150px, 45vw, 200px);
-        border-radius: 14px;
-      }
-
-      .btn-yes,
-      .btn-no {
-        padding: 0.4rem 1.2rem;
-        font-size: 1rem;
-      }
-
-      .btn-next,
-      .btn-back {
-        padding: 0.45rem 1.3rem;
-        font-size: 0.85rem;
-      }
-
-      .love-emoji {
-        font-size: 1.2rem;
-      }
-
-      .message-text {
-        max-height: 32vh;
-        font-size: 0.75rem;
-      }
-
-      .gombalan-text {
-        max-height: 12vh;
-        font-size: 0.75rem;
-      }
+      body { padding: 6px; }
+      .sidebar { border-radius: 28px; padding: 0.8rem 0.7rem 1rem; max-height: 96vh; }
+      .video-stack-transparent { max-width: clamp(150px, 45vw, 200px); border-radius: 14px; }
+      .btn-yes, .btn-no { padding: 0.4rem 1.2rem; font-size: 1rem; }
+      .btn-next, .btn-back { padding: 0.45rem 1.3rem; font-size: 0.85rem; }
+      .love-emoji { font-size: 1.2rem; }
+      .message-text { max-height: 32vh; font-size: 0.75rem; }
+      .gombalan-text { max-height: 12vh; font-size: 0.75rem; }
     }
-
     @media screen and (max-width: 360px) {
-      .sidebar {
-        padding: 0.7rem 0.6rem 0.9rem;
-        border-radius: 24px;
-      }
-
-      .btn-yes,
-      .btn-no {
-        padding: 0.35rem 1rem;
-        font-size: 0.9rem;
-      }
-
-      .video-stack-transparent {
-        max-width: 140px;
-      }
-
-      .message-text {
-        max-height: 28vh;
-        font-size: 0.7rem;
-      }
-
-      .question-text {
-        font-size: 0.95rem;
-      }
+      .sidebar { padding: 0.7rem 0.6rem 0.9rem; border-radius: 24px; }
+      .btn-yes, .btn-no { padding: 0.35rem 1rem; font-size: 0.9rem; }
+      .video-stack-transparent { max-width: 140px; }
+      .message-text { max-height: 28vh; font-size: 0.7rem; }
+      .question-text { font-size: 0.95rem; }
     }
-
     @media screen and (min-width: 768px) {
-      .sidebar {
-        max-width: 460px;
-        padding: 1.5rem 1.5rem 1.8rem;
-      }
-
-      .video-stack-transparent {
-        max-width: 250px;
-      }
-
-      .message-text {
-        max-height: 38vh;
-      }
-    }
-
-    @supports (padding: max(0px)) {
-      body {
-        padding-left: max(8px, env(safe-area-inset-left));
-        padding-right: max(8px, env(safe-area-inset-right));
-        padding-top: max(8px, env(safe-area-inset-top));
-        padding-bottom: max(8px, env(safe-area-inset-bottom));
-      }
+      .sidebar { max-width: 460px; padding: 1.5rem 1.5rem 1.8rem; }
+      .video-stack-transparent { max-width: 250px; }
+      .message-text { max-height: 38vh; }
     }
   </style>
 </head>
 <body>
   <div id="introOverlay">
     <div class="intro-content">
-      <h1 class="intro-title">Selamat Datang</h1>
-      <p class="intro-subtitle">Loading...</p>
-      <div class="loading-dots">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
+      <h1 class="intro-title">Selamat Datang Inda!</h1>
+      <p class="intro-subtitle">Ada pesan untuk kamu nih..</p>
+      <button id="openMailButton" class="btn-open-mail">Mulai</button>
     </div>
   </div>
 
@@ -619,18 +244,15 @@
   <div class="floating-loves" id="loveContainer"></div>
 
   <div class="sidebar" id="mainSidebar">
+    
     <div id="apologyContent" class="page-content">
       <div class="sakura-top-emoji">🌸</div>
       <div class="question-text">Apakah kamu memaafkan aku inda?</div>
       
       <div class="video-box-transparent">
         <div class="video-stack-transparent" id="cryVideoStack">
-          <video class="active" muted playsinline loop preload="auto">
-            <source src="nangis1.mp4" type="video/mp4">
-          </video>
-          <video class="inactive" muted playsinline loop preload="auto">
-            <source src="nangis2.mp4" type="video/mp4">
-          </video>
+          <video class="active" muted playsinline loop preload="auto"><source src="nangis1.mp4" type="video/mp4"></video>
+          <video class="inactive" muted playsinline loop preload="auto"><source src="nangis2.mp4" type="video/mp4"></video>
         </div>
       </div>
 
@@ -648,62 +270,63 @@
       </div>
       <div class="video-box-transparent">
         <div class="video-stack-transparent">
-          <video class="active" muted playsinline loop preload="auto">
-            <source src="joget.mp4" type="video/mp4">
-          </video>
+          <video class="active" muted playsinline loop preload="auto"><source src="joget.mp4" type="video/mp4"></video>
         </div>
       </div>
       <button class="btn-next" id="nextButton">Next</button>
     </div>
 
     <div id="messageContent" class="page-content hidden">
-      <div class="sakura-top-emoji">📩</div>
-      <div class="message-title">Pesan untuk kamu</div>
-      <div class="message-text" id="customMessage">
-        Maaf aku sampaikan pesan ini dengan buat website hehe. Maafin aku juga yahh, aku bukannya ngga mau chat kamu duluan tapi aku malu atas kesalahan yang telah aku buat selama ini, aku malu karena buat kamu marah sampai segitunya. Kamu tau ngga?? aku itu pengen banget chat kamu nanyain kabar kamu, tapi aku ngga bisa karena aku takut nyakitin hati kamu lagi, jadi aku mau kamu lupain aku yahh, aku bukannya ngga sayang kamu, aku masih sayang banget malah, tapi difikiran aku sekarang meski kita mulai hubungan dari awal lagi "apakah kamu emang bener jodoh aku kelak??", aku ngga mau ada yang sakit hati lagi diantara kita, aku mengakui kesalahan aku yang sangat sangat tidak pantas untuk ada di samping kamu, jadi yahh.. see you inda, Terima kasih banyakk Telah menerima aku apa adanya selama ini, jika kita jodoh pasti Allah mempertemukan kita lagi kok😊.
-        <b><i>Untuk halaman sebelumnya itu pujian dari aku untuk terakhir kalinya hehe, kamu ngga usah repot repot bales pesan ini ke wa aku. sehat sehat yahh indaa..</i></b>
+      
+      <div class="envelope-scene" id="envelopeScene">
+        <div class="envelope-wrapper idle" id="theEnvelope">
+          <div class="letter-paper" id="theLetter">
+            <div style="font-size: clamp(1.2rem, 4vw, 1.5rem); font-weight: bold; color: #d43f6b; margin-bottom: 5px;">Untuk Inda..</div>
+            <div class="paper-lines"></div>
+            <div class="paper-lines short"></div>
+            <div class="paper-lines"></div>
+          </div>
+          
+          <div class="env-flap flap-left"></div>
+          <div class="env-flap flap-right"></div>
+          <div class="env-flap flap-bottom"></div>
+          <div class="env-flap flap-top" id="flapTop"></div>
+          
+          <div class="wax-seal" id="waxSealBtn"></div>
+        </div>
       </div>
-      <button class="btn-back" id="backButton">Kembali</button>
+
+      <div class="real-message-content" id="realMessageContainer">
+        <div class="sakura-top-emoji">📩</div>
+        <div class="message-title">Pesan untuk kamu</div>
+        <div class="message-text" id="customMessage">
+          Maaf aku sampaikan pesan ini dengan buat website hehe. Maafin aku juga yahh, aku bukannya ngga mau chat kamu duluan tapi aku malu atas kesalahan yang telah aku buat selama ini, aku malu karena buat kamu marah sampai segitunya. Kamu tau ngga?? aku itu pengen banget chat kamu nanyain kabar kamu, tapi aku ngga bisa karena aku takut nyakitin hati kamu lagi, jadi aku mau kamu lupain aku yahh, aku bukannya ngga sayang kamu, aku masih sayang banget malah, tapi difikiran aku sekarang meski kita mulai hubungan dari awal lagi "apakah kamu emang bener jodoh aku kelak??", aku ngga mau ada yang sakit hati lagi diantara kita, aku mengakui kesalah aku yang sangat sangat tidak pantas untuk ada di samping kamu, jadi yahh.. see you inda, Terima kasih banyakk Telah menerima aku apa adanya selama ini, jika kita jodoh pasti Allah mempertemukan kita lagi kok😊.
+          <b><i>Untuk halaman sebelumnya itu pujian dari aku untuk terakhir kalinya hehe, kamu ngga usah repot repot bales pesan ini ke wa aku. sehat sehat yahh indaa..</i></b>
+        </div>
+        <button class="btn-back" id="backButton">Kembali</button>
+      </div>
+
     </div>
   </div>
 
   <script>
     (function() {
-      // ============ PREVENT SCROLL ============
       document.addEventListener('touchmove', function(e) {
         const scrollable = e.target.closest('.message-text') || e.target.closest('.gombalan-text');
         if (!scrollable) e.preventDefault();
       }, { passive: false });
 
-      // ============ INTRO & MUSIK ============
       const introOverlay = document.getElementById('introOverlay');
       const bgMusic = document.getElementById('bgMusic');
-      let musicStarted = false;
+      const openMailBtn = document.getElementById('openMailButton');
 
-      function startMusic() {
-        if (bgMusic && bgMusic.paused) {
-          bgMusic.currentTime = 0;
-          bgMusic.play().then(() => {
-            musicStarted = true;
-          }).catch(() => {
-            document.addEventListener('click', function playOnClick() {
-              if (bgMusic && bgMusic.paused) {
-                bgMusic.play().catch(() => {});
-                musicStarted = true;
-              }
-            }, { once: true });
-          });
-        }
+      if (openMailBtn) {
+        openMailBtn.addEventListener('click', () => {
+          introOverlay?.classList.add('hidden-intro');
+          if (bgMusic && bgMusic.paused) bgMusic.play().catch(console.error);
+        });
       }
 
-      window.addEventListener('load', () => {
-        setTimeout(() => {
-          introOverlay?.classList.add('hidden-intro');
-          startMusic();
-        }, 2500);
-      });
-
-      // ============ KONFIGURASI ============
       const cryVideoSources = ["nangis1.mp4", "nangis2.mp4", "nangis3.mp4", "nangis4.mp4"];
       const cryVideoStack = document.getElementById('cryVideoStack');
       const apologyContent = document.getElementById('apologyContent');
@@ -713,7 +336,6 @@
       let currentCryIndex = 0;
       let cryVideoElements = [];
 
-      // ============ ANIMASI ============
       function animatePageContent(pageElement) {
         if (!pageElement) return;
         pageElement.style.animation = 'none';
@@ -721,26 +343,20 @@
         pageElement.style.animation = 'fadeInScale 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
       }
 
-      // ============ VIDEO STACK ============
       function initCryVideoStack() {
         if (!cryVideoStack) return;
         cryVideoStack.innerHTML = '';
         cryVideoElements = [];
         for (let i = 0; i < 2; i++) {
           const video = document.createElement('video');
-          video.muted = true;
-          video.playsInline = true;
-          video.loop = true;
-          video.preload = 'auto';
+          video.muted = true; video.playsInline = true; video.loop = true; video.preload = 'auto';
           video.className = i === 0 ? 'active' : 'inactive';
           video.setAttribute('playsinline', '');
           const source = document.createElement('source');
           source.src = cryVideoSources[i] || cryVideoSources[0];
           source.type = 'video/mp4';
-          video.appendChild(source);
-          cryVideoStack.appendChild(video);
-          cryVideoElements.push(video);
-          video.play().catch(() => {});
+          video.appendChild(source); cryVideoStack.appendChild(video);
+          cryVideoElements.push(video); video.play().catch(() => {});
         }
         currentCryIndex = 0;
       }
@@ -760,12 +376,9 @@
           inactiveVideo.load();
           const switchVideo = () => {
             inactiveVideo.removeEventListener('canplay', switchVideo);
-            activeVideo.classList.remove('active');
-            activeVideo.classList.add('inactive');
-            inactiveVideo.classList.remove('inactive');
-            inactiveVideo.classList.add('active');
-            inactiveVideo.play().catch(() => {});
-            activeVideo.pause();
+            activeVideo.classList.remove('active'); activeVideo.classList.add('inactive');
+            inactiveVideo.classList.remove('inactive'); inactiveVideo.classList.add('active');
+            inactiveVideo.play().catch(() => {}); activeVideo.pause();
           };
           inactiveVideo.addEventListener('canplay', switchVideo, { once: true });
           setTimeout(() => { if (inactiveVideo.classList.contains('inactive')) switchVideo(); }, 300);
@@ -773,160 +386,141 @@
         currentCryIndex = nextIndex;
       }
 
-      // ============ BUTTON NO ============
-      function getNoButton() {
-        return document.getElementById('noButton');
-      }
-
+      function getNoButton() { return document.getElementById('noButton'); }
       function moveNoButton() {
         const btn = getNoButton();
         if (!btn) return;
-
-        if (apologyContent && apologyContent.classList.contains('hidden')) {
-          btn.style.display = 'none';
-          return;
-        }
+        if (apologyContent && apologyContent.classList.contains('hidden')) { btn.style.display = 'none'; return; }
+        if (btn.parentNode !== document.body) document.body.appendChild(btn);
         
-        if (btn.parentNode !== document.body) {
-          document.body.appendChild(btn);
-        }
-
-        btn.style.position = 'fixed';
-        btn.style.display = 'inline-flex';
-        btn.style.margin = '0';
-        btn.style.zIndex = '999999';
-        
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        const btnW = btn.offsetWidth || 110;
-        const btnH = btn.offsetHeight || 45;
-        
+        btn.style.position = 'fixed'; btn.style.display = 'inline-flex'; btn.style.margin = '0'; btn.style.zIndex = '999999';
         const padding = 20; 
-        const maxLeft = vw - btnW - padding;
-        const maxTop = vh - btnH - padding;
-        
-        const randomLeft = Math.max(padding, Math.floor(Math.random() * maxLeft));
-        const randomTop = Math.max(padding, Math.floor(Math.random() * maxTop));
-        
-        btn.style.left = randomLeft + 'px';
-        btn.style.top = randomTop + 'px';
+        const maxLeft = window.innerWidth - (btn.offsetWidth || 110) - padding;
+        const maxTop = window.innerHeight - (btn.offsetHeight || 45) - padding;
+        btn.style.left = Math.max(padding, Math.floor(Math.random() * maxLeft)) + 'px';
+        btn.style.top = Math.max(padding, Math.floor(Math.random() * maxTop)) + 'px';
       }
 
       function onNoButtonClick(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-        
-        changeCryVideo();
-        moveNoButton();
-        
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        changeCryVideo(); moveNoButton();
         const btn = getNoButton();
         if (!btn) return;
-        
-        btn.style.transform = 'scale(0.85)';
-        btn.style.borderStyle = 'solid';
-        btn.style.borderColor = '#ff4f7a';
-        
-        setTimeout(() => {
-          if (btn) {
-            btn.style.transform = 'scale(1)';
-            btn.style.borderStyle = 'dashed';
-            btn.style.borderColor = '#ff7b9c';
-          }
-        }, 200);
+        btn.style.transform = 'scale(0.85)'; btn.style.borderStyle = 'solid'; btn.style.borderColor = '#ff4f7a';
+        setTimeout(() => { if (btn) { btn.style.transform = 'scale(1)'; btn.style.borderStyle = 'dashed'; btn.style.borderColor = '#ff7b9c'; } }, 200);
       }
 
       function setupNoButton() {
         const btn = getNoButton();
         if (!btn) return;
-        
-        btn.removeEventListener('click', onNoButtonClick);
-        btn.removeEventListener('touchstart', onNoButtonTouch);
-        
-        btn.addEventListener('click', onNoButtonClick);
-        btn.addEventListener('touchstart', onNoButtonTouch, { passive: false });
+        btn.removeEventListener('click', onNoButtonClick); btn.removeEventListener('touchstart', onNoButtonClick);
+        btn.addEventListener('click', onNoButtonClick); btn.addEventListener('touchstart', onNoButtonClick, { passive: false });
       }
 
-      function onNoButtonTouch(e) {
-        e.preventDefault();
-        onNoButtonClick(e);
-      }
-
-      // ============ NAVIGASI ============
-      // Yes button
       document.getElementById('yesButton')?.addEventListener('click', function(e) {
         e.preventDefault();
-        apologyContent?.classList.add('hidden');
-        successContent?.classList.remove('hidden');
-        messageContent?.classList.add('hidden');
+        apologyContent?.classList.add('hidden'); successContent?.classList.remove('hidden'); messageContent?.classList.add('hidden');
         animatePageContent(successContent);
         successContent?.querySelector('video')?.play().catch(() => {});
         cryVideoElements.forEach(v => v.pause());
-        
-        // Hapus paksa tombol "Tidak"
-        const btn = getNoButton();
-        if (btn) {
-          btn.style.display = 'none'; 
-        }
+        const btn = getNoButton(); if (btn) btn.style.display = 'none'; 
       });
 
-      document.getElementById('yesButton')?.addEventListener('touchstart', function(e) {
-        e.preventDefault();
-        this.click();
-      }, { passive: false });
-
-      // Next button
       document.getElementById('nextButton')?.addEventListener('click', function(e) {
         e.preventDefault();
-        successContent?.classList.add('hidden');
-        messageContent?.classList.remove('hidden');
-        apologyContent?.classList.add('hidden');
+        successContent?.classList.add('hidden'); messageContent?.classList.remove('hidden'); apologyContent?.classList.add('hidden');
         animatePageContent(messageContent);
         successContent?.querySelector('video')?.pause();
       });
 
-      document.getElementById('nextButton')?.addEventListener('touchstart', function(e) {
-        e.preventDefault();
-        this.click();
-      }, { passive: false });
+      // ===============================================
+      // FIX TIMING ANIMASI AMPLOP TERBARU YANG SANGAT MULUS
+      // ===============================================
+      const waxSealBtn = document.getElementById('waxSealBtn');
+      const theEnvelope = document.getElementById('theEnvelope');
+      const flapTop = document.getElementById('flapTop');
+      const theLetter = document.getElementById('theLetter');
+      const realMessageContainer = document.getElementById('realMessageContainer');
+      const envelopeScene = document.getElementById('envelopeScene');
 
-      // Back button
+      waxSealBtn?.addEventListener('click', () => {
+        // Hentikan gaya melayang
+        theEnvelope.classList.remove('idle');
+        
+        // 1. Segel memudar pecah
+        waxSealBtn.classList.add('broken'); 
+
+        // 2. Jeda pendek sebelum penutup atas terbuka
+        setTimeout(() => { 
+          flapTop.classList.add('open'); 
+        }, 350); 
+        
+        // 3. Tarik kertas surat (Pastikan dia di atas penutup)
+        setTimeout(() => { 
+          theLetter.style.zIndex = '10'; 
+          theLetter.classList.add('pull-out'); 
+        }, 800); 
+
+        // 4. Jatuhkan cangkang amplop
+        setTimeout(() => {
+          theEnvelope.classList.add('fall-away');
+        }, 1800);
+        
+        // 5. Scene amplop pelan-pelan memudar (cross-fade)
+        setTimeout(() => {
+          envelopeScene.classList.add('fade-out');
+        }, 2200);
+
+        // 6. Ganti ke container teks asli (di sini tinggi sidebar akan menyesuaikan otomatis dgn mulus)
+        setTimeout(() => {
+          envelopeScene.style.display = 'none'; 
+          realMessageContainer.style.display = 'flex'; 
+          
+          // Memastikan browser merender perubahan display:flex sebelum memutar transisi Opacity
+          void realMessageContainer.offsetWidth;
+          
+          realMessageContainer.classList.add('show');
+        }, 2700);
+      });
+
+      // BACK BUTTON RESET
       document.getElementById('backButton')?.addEventListener('click', function(e) {
         e.preventDefault();
-        successContent?.classList.add('hidden');
-        messageContent?.classList.add('hidden');
-        apologyContent?.classList.remove('hidden');
+        successContent?.classList.add('hidden'); messageContent?.classList.add('hidden'); apologyContent?.classList.remove('hidden');
         animatePageContent(apologyContent);
         
         const btn = getNoButton();
         const container = document.getElementById('buttonContainer');
-        
         if (btn && container) {
           container.appendChild(btn);
-          btn.style.display = 'inline-flex';
-          btn.style.position = 'relative';
-          btn.style.left = 'auto';
-          btn.style.top = 'auto';
-          btn.style.zIndex = '9999';
-          btn.style.margin = '';
-          btn.style.transform = 'scale(1)';
-          btn.style.borderStyle = 'dashed';
-          btn.style.borderColor = '#ff7b9c';
+          btn.style.display = 'inline-flex'; btn.style.position = 'relative'; btn.style.left = 'auto'; btn.style.top = 'auto';
+          btn.style.zIndex = '9999'; btn.style.margin = ''; btn.style.transform = 'scale(1)';
+          btn.style.borderStyle = 'dashed'; btn.style.borderColor = '#ff7b9c';
         }
         
+        setTimeout(() => {
+          envelopeScene.style.display = 'flex';
+          envelopeScene.classList.remove('fade-out');
+          realMessageContainer.style.display = 'none';
+          realMessageContainer.classList.remove('show');
+          
+          theEnvelope.classList.add('idle');
+          theEnvelope.classList.remove('fall-away');
+          waxSealBtn.classList.remove('broken');
+          flapTop.classList.remove('open');
+          theLetter.classList.remove('pull-out');
+          theLetter.style.zIndex = '2'; // Reset z-index kertas kembali ke dalam amplop
+        }, 500); 
+
         cryVideoElements.find(v => v.classList.contains('active'))?.play().catch(() => {});
         successContent?.querySelector('video')?.pause();
-        
         setTimeout(setupNoButton, 150);
       });
 
-      document.getElementById('backButton')?.addEventListener('touchstart', function(e) {
-        e.preventDefault();
-        this.click();
-      }, { passive: false });
+      ['yesButton', 'nextButton', 'backButton', 'waxSealBtn'].forEach(id => {
+        document.getElementById(id)?.addEventListener('touchstart', function(e) { e.preventDefault(); this.click(); }, { passive: false });
+      });
 
-      // ============ CANVAS SAKURA ============
       const canvas = document.getElementById('sakuraCanvas');
       const ctx = canvas.getContext('2d');
       let width, height;
@@ -934,21 +528,15 @@
       const MAX_PETALS = window.innerWidth < 480 ? 25 : 40;
       
       function resizeCanvas() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width;
-        canvas.height = height;
+        width = window.innerWidth; height = window.innerHeight;
+        canvas.width = width; canvas.height = height;
       }
       
       window.addEventListener('resize', () => {
         resizeCanvas();
-        const btn = getNoButton();
-        const container = document.getElementById('buttonContainer');
+        const btn = getNoButton(); const container = document.getElementById('buttonContainer');
         if (btn?.style.position === 'fixed' && container && apologyContent && !apologyContent.classList.contains('hidden')) {
-          container.appendChild(btn);
-          btn.style.position = 'relative';
-          btn.style.left = 'auto';
-          btn.style.top = 'auto';
+          container.appendChild(btn); btn.style.position = 'relative'; btn.style.left = 'auto'; btn.style.top = 'auto';
         }
       });
       
@@ -957,45 +545,28 @@
       class SakuraPetal {
         constructor() { this.reset(true); }
         reset(initial = false) {
-          this.x = Math.random() * width;
-          this.y = initial ? Math.random() * height : height + 20;
-          this.size = Math.random() * 12 + 6;
-          this.speedY = Math.random() * 1.2 + 0.5;
-          this.speedX = (Math.random() - 0.5) * 0.6;
-          this.rotation = Math.random() * Math.PI * 2;
-          this.rotationSpeed = (Math.random() - 0.5) * 0.02;
-          this.opacity = Math.random() * 0.35 + 0.4;
+          this.x = Math.random() * width; this.y = initial ? Math.random() * height : height + 20;
+          this.size = Math.random() * 12 + 6; this.speedY = Math.random() * 1.2 + 0.5;
+          this.speedX = (Math.random() - 0.5) * 0.6; this.rotation = Math.random() * Math.PI * 2;
+          this.rotationSpeed = (Math.random() - 0.5) * 0.02; this.opacity = Math.random() * 0.35 + 0.4;
         }
         update() {
-          this.y -= this.speedY;
-          this.x += this.speedX + Math.sin(this.y * 0.01) * 0.15;
+          this.y -= this.speedY; this.x += this.speedX + Math.sin(this.y * 0.01) * 0.15;
           this.rotation += this.rotationSpeed;
           if (this.y < -30) { this.y = height + 25; this.x = Math.random() * width; }
-          if (this.x > width + 20) this.x = -20;
-          if (this.x < -20) this.x = width + 20;
+          if (this.x > width + 20) this.x = -20; if (this.x < -20) this.x = width + 20;
         }
         draw(ctx) {
-          ctx.save();
-          ctx.translate(this.x, this.y);
-          ctx.rotate(this.rotation);
-          ctx.fillStyle = `rgba(255, 140, 170, ${this.opacity})`;
-          ctx.shadowColor = 'rgba(255, 150, 180, 0.3)';
-          ctx.shadowBlur = 4;
-          const s = this.size;
-          ctx.beginPath();
+          ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.rotation);
+          ctx.fillStyle = `rgba(255, 140, 170, ${this.opacity})`; ctx.shadowColor = 'rgba(255, 150, 180, 0.3)'; ctx.shadowBlur = 4;
+          const s = this.size; ctx.beginPath();
           for (let i = 0; i < 5; i++) {
             const angle = (i * 2 * Math.PI) / 5 - Math.PI/2;
-            const px = Math.cos(angle) * s * 0.5;
-            const py = Math.sin(angle) * s * 0.5;
+            const px = Math.cos(angle) * s * 0.5; const py = Math.sin(angle) * s * 0.5;
             i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
           }
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#ffd1dc';
-          ctx.beginPath();
-          ctx.arc(0, 0, s * 0.18, 0, Math.PI*2);
-          ctx.fill();
-          ctx.restore();
+          ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffd1dc'; ctx.beginPath();
+          ctx.arc(0, 0, s * 0.18, 0, Math.PI*2); ctx.fill(); ctx.restore();
         }
       }
       
@@ -1008,56 +579,37 @@
       }
       animateSakura();
       
-      // ============ EMOJI LOVE ============
       const loveContainer = document.getElementById('loveContainer');
       const loveEmojis = ['💗', '💖', '💘', '💞', '🌸', '❤️'];
-      
       (function createLoveEmojis() {
         if (!loveContainer) return;
         loveContainer.innerHTML = '';
         const count = window.innerWidth < 480 ? 12 : 20;
         for (let i = 0; i < count; i++) {
-          const span = document.createElement('span');
-          span.className = 'love-emoji';
+          const span = document.createElement('span'); span.className = 'love-emoji';
           span.textContent = loveEmojis[Math.floor(Math.random() * loveEmojis.length)];
-          span.style.left = Math.random() * 100 + '%';
-          span.style.top = Math.random() * 100 + '%';
+          span.style.left = Math.random() * 100 + '%'; span.style.top = Math.random() * 100 + '%';
           span.style.fontSize = (Math.random() * 18 + 12) + 'px';
-          span.style.animationDelay = Math.random() * 8 + 's';
-          span.style.animationDuration = (Math.random() * 8 + 6) + 's';
+          span.style.animationDelay = Math.random() * 8 + 's'; span.style.animationDuration = (Math.random() * 8 + 6) + 's';
           loveContainer.appendChild(span);
         }
       })();
       
-      // ============ INIT ============
-      window.addEventListener('load', () => {
-        initCryVideoStack();
-        resizeCanvas();
-        setupNoButton();
-        setTimeout(() => startMusic(), 2800);
-      });
-
+      window.addEventListener('load', () => { initCryVideoStack(); resizeCanvas(); setupNoButton(); });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-          cryVideoElements.find(v => v.classList.contains('active') && apologyContent && !apologyContent.classList.contains('hidden'))?.play().catch(() => {});
-          startMusic();
-        }
+        if (!document.hidden) cryVideoElements.find(v => v.classList.contains('active') && apologyContent && !apologyContent.classList.contains('hidden'))?.play().catch(() => {});
       });
 
-      // SAFETY NET DIPERKETAT
       setInterval(() => {
         const btn = getNoButton();
         if (btn && apologyContent) {
           if (!apologyContent.classList.contains('hidden')) {
-            if (btn.style.display === 'none') {
-              btn.style.display = 'inline-flex';
-            }
+            if (btn.style.display === 'none') btn.style.display = 'inline-flex';
           } else {
             btn.style.display = 'none';
           }
         }
       }, 300);
-
     })();
   </script>
 </body>
