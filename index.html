@@ -318,6 +318,16 @@
 
       const introOverlay = document.getElementById('introOverlay');
       const bgMusic = document.getElementById('bgMusic');
+      
+      // Trik agar lagu looping tanpa jeda
+      bgMusic.addEventListener('timeupdate', function() {
+        const buffer = 0.3; // Ubah angka ini jika masih terasa jeda (misal: 0.4 atau 0.5)
+        if (this.currentTime > 0 && this.duration > 0 && this.currentTime >= this.duration - buffer) {
+          this.currentTime = 0;
+          this.play();
+        }
+      });
+
       const openMailBtn = document.getElementById('openMailButton');
 
       if (openMailBtn) {
@@ -387,18 +397,51 @@
       }
 
       function getNoButton() { return document.getElementById('noButton'); }
+      
+      // LOGIKA TERBARU AGAR TOMBOL LOMPAT JAUH & TIDAK HILANG
       function moveNoButton() {
         const btn = getNoButton();
         if (!btn) return;
-        if (apologyContent && apologyContent.classList.contains('hidden')) { btn.style.display = 'none'; return; }
+        
+        if (apologyContent && apologyContent.classList.contains('hidden')) { 
+            btn.style.display = 'none'; 
+            return; 
+        }
+        
         if (btn.parentNode !== document.body) document.body.appendChild(btn);
         
-        btn.style.position = 'fixed'; btn.style.display = 'inline-flex'; btn.style.margin = '0'; btn.style.zIndex = '999999';
+        btn.style.position = 'fixed'; 
+        btn.style.display = 'inline-flex'; 
+        btn.style.margin = '0'; 
+        btn.style.zIndex = '999999';
+        
         const padding = 20; 
-        const maxLeft = window.innerWidth - (btn.offsetWidth || 110) - padding;
-        const maxTop = window.innerHeight - (btn.offsetHeight || 45) - padding;
-        btn.style.left = Math.max(padding, Math.floor(Math.random() * maxLeft)) + 'px';
-        btn.style.top = Math.max(padding, Math.floor(Math.random() * maxTop)) + 'px';
+        const btnWidth = btn.offsetWidth || 110;
+        const btnHeight = btn.offsetHeight || 45;
+        const maxLeft = window.innerWidth - btnWidth - padding;
+        const maxTop = window.innerHeight - btnHeight - padding;
+        
+        const rect = btn.getBoundingClientRect();
+        const currentLeft = rect.left;
+        const currentTop = rect.top;
+        
+        let newLeft, newTop;
+        let attempts = 0;
+        const minDistance = window.innerWidth * 0.4; 
+        
+        do {
+          newLeft = Math.max(padding, Math.floor(Math.random() * maxLeft));
+          newTop = Math.max(padding, Math.floor(Math.random() * maxTop));
+          
+          const distance = Math.sqrt(Math.pow(newLeft - currentLeft, 2) + Math.pow(newTop - currentTop, 2));
+          if (distance >= minDistance) {
+              break;
+          }
+          attempts++;
+        } while (attempts < 15);
+
+        btn.style.left = newLeft + 'px';
+        btn.style.top = newTop + 'px';
       }
 
       function onNoButtonClick(e) {
@@ -433,9 +476,6 @@
         successContent?.querySelector('video')?.pause();
       });
 
-      // ===============================================
-      // FIX TIMING ANIMASI AMPLOP TERBARU YANG SANGAT MULUS
-      // ===============================================
       const waxSealBtn = document.getElementById('waxSealBtn');
       const theEnvelope = document.getElementById('theEnvelope');
       const flapTop = document.getElementById('flapTop');
@@ -444,46 +484,22 @@
       const envelopeScene = document.getElementById('envelopeScene');
 
       waxSealBtn?.addEventListener('click', () => {
-        // Hentikan gaya melayang
         theEnvelope.classList.remove('idle');
-        
-        // 1. Segel memudar pecah
         waxSealBtn.classList.add('broken'); 
 
-        // 2. Jeda pendek sebelum penutup atas terbuka
-        setTimeout(() => { 
-          flapTop.classList.add('open'); 
-        }, 350); 
-        
-        // 3. Tarik kertas surat (Pastikan dia di atas penutup)
-        setTimeout(() => { 
-          theLetter.style.zIndex = '10'; 
-          theLetter.classList.add('pull-out'); 
-        }, 800); 
+        setTimeout(() => { flapTop.classList.add('open'); }, 350); 
+        setTimeout(() => { theLetter.style.zIndex = '10'; theLetter.classList.add('pull-out'); }, 800); 
+        setTimeout(() => { theEnvelope.classList.add('fall-away'); }, 1800);
+        setTimeout(() => { envelopeScene.classList.add('fade-out'); }, 2200);
 
-        // 4. Jatuhkan cangkang amplop
-        setTimeout(() => {
-          theEnvelope.classList.add('fall-away');
-        }, 1800);
-        
-        // 5. Scene amplop pelan-pelan memudar (cross-fade)
-        setTimeout(() => {
-          envelopeScene.classList.add('fade-out');
-        }, 2200);
-
-        // 6. Ganti ke container teks asli (di sini tinggi sidebar akan menyesuaikan otomatis dgn mulus)
         setTimeout(() => {
           envelopeScene.style.display = 'none'; 
           realMessageContainer.style.display = 'flex'; 
-          
-          // Memastikan browser merender perubahan display:flex sebelum memutar transisi Opacity
           void realMessageContainer.offsetWidth;
-          
           realMessageContainer.classList.add('show');
         }, 2700);
       });
 
-      // BACK BUTTON RESET
       document.getElementById('backButton')?.addEventListener('click', function(e) {
         e.preventDefault();
         successContent?.classList.add('hidden'); messageContent?.classList.add('hidden'); apologyContent?.classList.remove('hidden');
@@ -509,7 +525,7 @@
           waxSealBtn.classList.remove('broken');
           flapTop.classList.remove('open');
           theLetter.classList.remove('pull-out');
-          theLetter.style.zIndex = '2'; // Reset z-index kertas kembali ke dalam amplop
+          theLetter.style.zIndex = '2'; 
         }, 500); 
 
         cryVideoElements.find(v => v.classList.contains('active'))?.play().catch(() => {});
